@@ -1,0 +1,9 @@
+order_item_id,order_id,customer_id,customer_name,email,country,product_id,product_name,category,order_date,quantity,unit_price,total_amount
+OI-1001,ORD-501,CUST-01,Aarav Verma,aarav@example.com,India,PROD-11,Wireless Mouse,Electronics,2026-11-20,2,799.00,1598.00
+OI-1002,ORD-501,CUST-01,Aarav Verma,aarav@example.com,India,PROD-12,Mechanical Keyboard,Electronics,2026-11-20,1,3499.00,3499.00
+OI-1003,ORD-502,CUST-02,Neha Singh,neha@example.com,India,PROD-13,USB-C Hub,Accessories,2026-11-21,3,1250.00,3750.00
+OI-1003,ORD-502,CUST-02,Neha Singh,neha@example.com,India,PROD-13,USB-C Hub,Accessories,2026-11-22,3,1250.00,3750.00
+OI-1004,ORD-503,,Missing Customer,ghost@example.com,India,PROD-11,Wireless Mouse,Electronics,2026-11-22,1,799.00,799.00
+OI-1005,ORD-504,CUST-03,Rohan Mehta,rohan@example.com,India,PROD-14,Laptop Stand,Accessories,2026-11-22,-2,999.00,-1998.00
+OI-1006,ORD-505,CUST-04,Priya Nair,priya@example.com,India,PROD-15,Monitor Arm,Furniture,bad-date,1,4500.00,4500.00
+OI-1007,ORD-506,CUST-04,Priya Nair,priya@example.com,India,PROD-15,Monitor Arm,Furniture,2026-11-23,1,4500.00,4500.00

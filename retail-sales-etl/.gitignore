@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+airflow/logs/
+airflow/webserver_config.py
+data/quarantine/*.csv
+data/processed/*.csv
