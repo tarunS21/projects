@@ -1,0 +1,229 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Orders per minute",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "showPoints": "never" } },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+          "groupBy": [{ "params": ["$__interval"], "type": "time" }, { "params": ["null"], "type": "fill" }],
+          "measurement": "orders_per_minute",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "query": "SELECT sum(\"orders\") FROM \"orders_per_minute\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [[{ "params": ["orders"], "type": "field" }, { "params": ["sum"], "type": "function" }]],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Revenue by region",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": {
+        "defaults": { "unit": "currencyUSD", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "stacking": { "mode": "normal", "group": "A" } } },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["lastNotNull"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+          "groupBy": [
+            { "params": ["$__interval"], "type": "time" },
+            { "params": ["region"], "type": "tag" },
+            { "params": ["null"], "type": "fill" }
+          ],
+          "measurement": "revenue_by_region",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "query": "SELECT sum(\"revenue\") FROM \"revenue_by_region\" WHERE $timeFilter GROUP BY time($__interval), \"region\" fill(null)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [[{ "params": ["revenue"], "type": "field" }, { "params": ["sum"], "type": "function" }]],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Page views per minute",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "lineWidth": 1, "fillOpacity": 45, "showPoints": "never" } },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+          "groupBy": [{ "params": ["$__interval"], "type": "time" }, { "params": ["null"], "type": "fill" }],
+          "measurement": "page_views_per_minute",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "query": "SELECT sum(\"views\") FROM \"page_views_per_minute\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [[{ "params": ["views"], "type": "field" }, { "params": ["sum"], "type": "function" }]],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Traffic anomaly score (views / baseline, alert > 2σ)",
+      "type": "timeseries",
+      "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "x",
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 2 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+          "groupBy": [{ "params": ["$__interval"], "type": "time" }, { "params": ["null"], "type": "fill" }],
+          "measurement": "page_views_per_minute",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "query": "SELECT max(\"anomaly_score\") FROM \"page_views_per_minute\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [[{ "params": ["anomaly_score"], "type": "field" }, { "params": ["max"], "type": "function" }]],
+          "tags": []
+        },
+        {
+          "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+          "groupBy": [{ "params": ["$__interval"], "type": "time" }, { "params": ["null"], "type": "fill" }],
+          "measurement": "page_views_per_minute",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "query": "SELECT count(\"anomaly_flag\") FROM \"page_views_per_minute\" WHERE $timeFilter AND \"anomaly_flag\" = true GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series",
+          "select": [[{ "params": ["anomaly_flag"], "type": "field" }, { "params": ["count"], "type": "function" }]],
+          "tags": [{ "key": "anomaly_flag", "operator": "=", "value": "true" }],
+          "hide": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Purchases — last 5 minutes",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+      "gridPos": { "h": 5, "w": 12, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+          "groupBy": [{ "params": ["$__interval"], "type": "time" }],
+          "measurement": "orders_per_minute",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "query": "SELECT sum(\"orders\") FROM \"orders_per_minute\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [[{ "params": ["orders"], "type": "field" }, { "params": ["sum"], "type": "function" }]],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Revenue — last 5 minutes",
+      "type": "stat",
+      "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+      "gridPos": { "h": 5, "w": 12, "x": 12, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 2 }, "overrides": [] },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "influxdb", "uid": "influx-metrics" },
+          "groupBy": [{ "params": ["$__interval"], "type": "time" }],
+          "measurement": "orders_per_minute",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "query": "SELECT sum(\"revenue\") FROM \"orders_per_minute\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [[{ "params": ["revenue"], "type": "field" }, { "params": ["sum"], "type": "function" }]],
+          "tags": []
+        }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["streaming", "kafka", "spark", "clickstream"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "Clickstream Analytics — Real-Time Dashboard",
+  "uid": "clickstream-analytics",
+  "version": 1
+}

@@ -1,0 +1,29 @@
+# dbt connection profiles.
+#
+#   dev_local  -> DuckDB (default): runs the full pipeline on the seed CSVs,
+#                 no cloud account required.
+#   snowflake  -> production target used by the Airflow DAG; all credentials
+#                 come from environment variables, never from this file.
+#
+# Run locally:            dbt build --profiles-dir <this dir>
+# Run against Snowflake:  dbt build --profiles-dir <this dir> --target snowflake
+
+ecommerce_analytics:
+  target: dev_local
+  outputs:
+    dev_local:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', '/opt/dbt/warehouse.duckdb') }}"
+      schema: main
+      threads: 4
+
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORMER') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'ANALYTICS') }}"
+      threads: 8

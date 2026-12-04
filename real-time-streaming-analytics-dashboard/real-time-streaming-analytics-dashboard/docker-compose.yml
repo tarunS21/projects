@@ -1,0 +1,115 @@
+version: "3.8"
+
+# Reproducible local deployment for the real-time streaming dashboard:
+#   producer -> Kafka -> Spark Structured Streaming -> InfluxDB -> Grafana
+#
+#   docker compose up -d
+#   open http://localhost:3000 (admin/admin) -> Clickstream Analytics dashboard
+#
+# A traffic burst is scheduled ~90 s after the producer starts; watch the
+# "Anomaly score" panel spike. The Spark image pulls the Kafka connector from
+# Maven Central on first start (needs internet access).
+
+x-app-env: &app-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  TOPIC: clickstream
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    environment:
+      CLUSTER_ID: "MkU3OTA3YzZkOTZkNzAwMA"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.6.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        kafka-topics --bootstrap-server kafka:9092 \
+          --create --if-not-exists --topic clickstream \
+          --partitions 3 --replication-factor 1
+        echo "topic ready"
+
+  producer:
+    build: ./producer
+    environment:
+      <<: *app-env
+      RATE: "50"
+      BURST_AFTER_SECONDS: "90"
+      BURST_DURATION_SECONDS: "60"
+      BURST_MULTIPLIER: "6"
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  spark:
+    build: ./spark
+    environment:
+      <<: *app-env
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_DB: metrics
+      CHECKPOINT_DIR: /opt/checkpoint
+    volumes:
+      - spark-checkpoint:/opt/checkpoint
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      influxdb:
+        condition: service_started
+    restart: unless-stopped
+
+  influxdb:
+    image: influxdb:1.8-alpine
+    environment:
+      INFLUXDB_DB: metrics
+      INFLUXDB_HTTP_AUTH_ENABLED: "false"
+      INFLUXDB_REPORTING_DISABLED: "true"
+      INFLUXDB_DATA_RETENTION_ENABLED: "false"
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - influxdb
+
+volumes:
+  kafka-data:
+  influxdb-data:
+  spark-checkpoint:

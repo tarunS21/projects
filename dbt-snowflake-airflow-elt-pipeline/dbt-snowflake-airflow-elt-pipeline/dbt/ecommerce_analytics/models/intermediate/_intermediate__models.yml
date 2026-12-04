@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_orders_enriched
+    description: Order grain facts joined to customer region and item rollups.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+
+  - name: int_customer_order_stats
+    description: One row per customer with order counts and net revenue.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: net_revenue
+        tests: [not_null]

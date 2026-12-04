@@ -1,0 +1,52 @@
+version: 2
+
+sources:
+  # Used only on the Snowflake target (see the raw_source() macro).
+  - name: raw
+    description: Raw landing tables loaded from S3 by the ingestion jobs.
+    schema: raw
+    tables:
+      - name: customers
+      - name: orders
+      - name: order_items
+
+models:
+  - name: stg_customers
+    description: One row per customer, deduplicated and type-cast.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        tests: [unique, not_null]
+      - name: email
+        tests: [not_null]
+
+  - name: stg_orders
+    description: One row per order (latest loaded_at wins on duplicates).
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['completed', 'returned', 'cancelled', 'pending']
+
+  - name: stg_order_items
+    description: One row per order line item.
+    columns:
+      - name: line_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: line_revenue
+        tests: [not_null]

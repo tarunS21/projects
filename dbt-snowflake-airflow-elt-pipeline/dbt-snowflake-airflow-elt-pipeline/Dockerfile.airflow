@@ -1,0 +1,16 @@
+FROM apache/airflow:2.9.2-python3.11
+
+USER root
+
+# dbt runs inside the Airflow containers so BashOperator can invoke it.
+RUN pip install --no-cache-dir \
+    "dbt-core>=1.8,<2" \
+    "dbt-snowflake>=1.8,<2" \
+    "dbt-duckdb>=1.8,<2" \
+    "snowflake-connector-python>=3.10" \
+    "requests>=2.31"
+
+USER airflow
+
+# Ship the dbt project and profiles into the image; logs/duckdb stay on mounts.
+COPY --chown=airflow:root dbt/ /opt/dbt/

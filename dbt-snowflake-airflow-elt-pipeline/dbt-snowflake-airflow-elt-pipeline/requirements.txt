@@ -1,0 +1,16 @@
+# Core (dbt local target)
+dbt-core>=1.8,<2
+dbt-duckdb>=1.8,<2
+
+# Snowflake target + row-count reconciliation task
+dbt-snowflake>=1.8,<2
+snowflake-connector-python>=3.10
+
+# Airflow (install with constraint file when outside Docker, see README)
+apache-airflow>=2.8,<3
+apache-airflow-providers-amazon>=8.20
+
+# S3 raw-data uploader + Slack alerting
+boto3>=1.34
+requests>=2.31
+python-dotenv>=1.0

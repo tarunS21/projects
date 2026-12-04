@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: Order fact table, one row per order.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: order_revenue
+        tests: [not_null]
+
+  - name: dim_customers
+    description: Customer dimension with lifecycle segmentation.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: lifecycle_stage
+        tests:
+          - accepted_values:
+              values: ['active', 'at_risk', 'churned', 'no_orders']
+      - name: net_revenue
+        tests: [not_null]
+
+  - name: daily_revenue
+    description: Daily net revenue by region, tagged with the load date.
+    columns:
+      - name: order_date
+        tests: [not_null]
+      - name: net_revenue
+        tests: [not_null]
+      - name: as_of_date
+        tests: [not_null]
+
+  - name: category_monthly
+    description: Monthly gross revenue per product category.
+    columns:
+      - name: revenue_month
+        tests: [not_null]
+      - name: product_category
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['electronics', 'apparel', 'home', 'beauty', 'sports', 'books']

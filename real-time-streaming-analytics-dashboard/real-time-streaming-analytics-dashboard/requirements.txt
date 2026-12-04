@@ -1,0 +1,8 @@
+# Producer (runs in Docker; only needed for bare-metal runs)
+kafka-python>=2.0.2
+
+# Spark job (pyspark ships in the Docker image; requests is its only extra dep)
+requests>=2.31
+
+# Local development
+pyspark==3.5.1

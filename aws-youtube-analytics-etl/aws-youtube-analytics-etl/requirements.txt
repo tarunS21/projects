@@ -1,0 +1,8 @@
+# Local development / glue job (Spark ships on Glue; only needed locally)
+pyspark>=3.5,<4
+
+# Deployment + Athena runner
+boto3>=1.34
+
+# Testing
+pytest>=8.0

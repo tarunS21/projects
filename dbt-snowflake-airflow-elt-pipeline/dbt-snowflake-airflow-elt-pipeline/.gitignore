@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+dbt/ecommerce_analytics/target/
+dbt/ecommerce_analytics/dbt_packages/
+*.duckdb
+*.duckdb.wal
+.venv/
+.idea/
+.vscode/

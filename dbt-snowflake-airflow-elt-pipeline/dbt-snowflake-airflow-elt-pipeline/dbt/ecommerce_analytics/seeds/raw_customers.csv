@@ -1,0 +1,38 @@
+customer_id,first_name,last_name,email,region,signup_date,loaded_at
+C0001,Liam,Rossi,liam.rossi@example.com,EU,2025-11-24,2026-05-01 06:01:00
+C0002,Noah,Cohen,noah.cohen@example.com,APAC,2025-02-27,2026-05-01 06:02:00
+C0003,Emma,Kim,emma.kim@example.com,LATAM,2025-01-13,2026-05-01 06:03:00
+C0004,Sofia,Haddad,sofia.haddad@example.com,NA,2026-01-15,2026-05-01 06:04:00
+C0005,Mia,Osei,mia.osei@example.com,EU,2025-05-21,2026-05-01 06:05:00
+C0006,Aarav,Silva,aarav.silva@example.com,APAC,2025-05-06,2026-05-01 06:06:00
+C0007,Yuki,Patel,yuki.patel@example.com,LATAM,2025-04-25,2026-05-01 06:07:00
+C0008,Chen,Larsen,chen.larsen@example.com,NA,2025-03-13,2026-05-01 06:08:00
+C0009,Isabella,Novak,isabella.novak@example.com,EU,2026-01-13,2026-05-01 06:09:00
+C0010,Lucas,Nguyen,lucas.nguyen@example.com,APAC,2025-02-22,2026-05-01 06:10:00
+C0011,Elena,Moreau,elena.moreau@example.com,LATAM,2025-12-13,2026-05-01 06:11:00
+C0012,Omar,Okafor,omar.okafor@example.com,NA,2026-01-15,2026-05-01 06:12:00
+C0013,Priya,Dubois,priya.dubois@example.com,EU,2025-10-07,2026-05-01 06:13:00
+C0014,Hana,Weber,hana.weber@example.com,APAC,2025-02-14,2026-05-01 06:14:00
+C0015,Mateo,Tanaka,mateo.tanaka@example.com,LATAM,2025-10-30,2026-05-01 06:15:00
+C0016,Zara,Ivanov,zara.ivanov@example.com,NA,2025-08-05,2026-05-01 06:16:00
+C0017,Ethan,Vargas,ethan.vargas@example.com,EU,2025-01-17,2026-05-01 06:17:00
+C0018,Nina,Meyer,nina.meyer@example.com,APAC,2025-01-16,2026-05-01 06:18:00
+C0019,Diego,Garcia,diego.garcia@example.com,LATAM,2025-02-17,2026-05-01 06:19:00
+C0020,Layla,Sharma,layla.sharma@example.com,NA,2025-04-22,2026-05-01 06:20:00
+C0021,Kenji,Rossi,kenji.rossi@example.com,EU,2025-04-30,2026-05-01 06:21:00
+C0022,Fatima,Cohen,fatima.cohen@example.com,APAC,2025-09-16,2026-05-01 06:22:00
+C0023,Hugo,Kim,hugo.kim@example.com,LATAM,2025-11-05,2026-05-01 06:23:00
+C0024,Anya,Haddad,anya.haddad@example.com,NA,2025-01-14,2026-05-01 06:24:00
+C0025,Ravi,Osei,ravi.osei@example.com,EU,2025-10-15,2026-05-01 06:25:00
+C0026,Clara,Silva,clara.silva@example.com,APAC,2025-04-12,2026-05-01 06:26:00
+C0027,Jonas,Patel,jonas.patel@example.com,LATAM,2026-01-02,2026-05-01 06:27:00
+C0028,Mei,Larsen,mei.larsen@example.com,NA,2025-11-29,2026-05-01 06:28:00
+C0029,Tara,Novak,tara.novak@example.com,EU,2025-12-26,2026-05-01 06:29:00
+C0030,Leo,Nguyen,leo.nguyen@example.com,APAC,2025-10-07,2026-05-01 06:30:00
+C0031,Ines,Moreau,ines.moreau@example.com,LATAM,2025-08-03,2026-05-01 06:31:00
+C0032,Kofi,Okafor,kofi.okafor@example.com,NA,2025-04-23,2026-05-01 06:32:00
+C0033,Sana,Dubois,sana.dubois@example.com,EU,2025-08-18,2026-05-01 06:33:00
+C0034,Marta,Weber,marta.weber@example.com,APAC,2025-10-29,2026-05-01 06:34:00
+C0035,Ava,Tanaka,ava.tanaka@example.com,LATAM,2025-05-23,2026-05-01 06:35:00
+C0003,Sofia,Meyer,Sofia.Meyer@Example.com ,na,2025-02-11,2026-04-30 18:00:00
+C0011,Lucas,Patel, lucas.patel@example.com,eu,2025-03-02,2026-04-29 12:00:00

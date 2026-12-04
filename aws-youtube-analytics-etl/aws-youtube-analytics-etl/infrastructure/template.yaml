@@ -1,0 +1,231 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Serverless ETL data lake for YouTube trending analytics.
+  S3 raw/cleansed/curated zones, Lambda triggers for format conversion,
+  Glue ETL job + crawlers for cataloging, Athena workgroup for ad-hoc SQL.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: youtube_etl
+    Description: Name prefix for all resources (no hyphens; Glue naming rules).
+  LambdaCodeBucket:
+    Type: String
+    Description: Existing S3 bucket holding the packaged Lambda zips
+      (lambda-packages/*). Kept separate from the data lake bucket to avoid a
+      create-time circular dependency. deploy.sh creates/uploads it.
+
+Resources:
+  # ------------------------------------------------------------ data lake
+  DataLakeBucket:
+    Type: AWS::S3::Bucket
+    DependsOn:
+      - VideoStatsConverterPermission
+      - CategoriesNormalizerPermission
+    Properties:
+      BucketName: !Sub "${AWS::AccountId}-${AWS::Region}-${ProjectName}-datalake"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt VideoStatsConverterFunction.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: raw/video_stats/}
+                  - {Name: suffix, Value: .csv}
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt CategoriesNormalizerFunction.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: raw/categories/}
+                  - {Name: suffix, Value: .json}
+
+  # ------------------------------------------------------------------ glue
+  GlueDatabase:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: !Sub "${ProjectName}_db"
+        Description: Catalog for the YouTube analytics data lake.
+
+  GlueRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-glue-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: glue.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole
+      Policies:
+        - PolicyName: DataLakeAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:ListBucket"]
+                Resource:
+                  - !GetAtt DataLakeBucket.Arn
+                  - !Sub "${DataLakeBucket.Arn}/*"
+
+  GlueJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: !Sub "${ProjectName}-analytics-job"
+      Role: !GetAtt GlueRole.Arn
+      GlueVersion: "4.0"
+      Command:
+        Name: glueetl
+        ScriptLocation: !Sub "s3://${DataLakeBucket}/glue-scripts/youtube_analytics_etl.py"
+        PythonVersion: "3"
+      DefaultArguments:
+        "--BUCKET": !Ref DataLakeBucket
+        "--job-bookmark-option": job-bookmark-disable
+        "--enable-glue-datacatalog": "true"
+        "--enable-continuous-cloudwatch-log": "true"
+      ExecutionProperty:
+        MaxConcurrentRuns: 1
+      MaxRetries: 1
+      NumberOfWorkers: 2
+      WorkerType: G.1X
+      Timeout: 60
+
+  CleansedCrawler:
+    Type: AWS::Glue::Crawler
+    Properties:
+      Name: !Sub "${ProjectName}-cleansed-crawler"
+      Role: !GetAtt GlueRole.Arn
+      DatabaseName: !Ref GlueDatabase
+      Targets:
+        S3Targets:
+          - Path: !Sub "s3://${DataLakeBucket}/cleansed/"
+      TablePrefix: cleansed_
+      SchemaChangePolicy:
+        UpdateBehavior: UPDATE_IN_PLACE
+        DeleteBehavior: LOG
+      RecrawlPolicy:
+        RecrawlBehavior: CRAWL_NEW_FOLDERS_ONLY
+
+  CuratedCrawler:
+    Type: AWS::Glue::Crawler
+    Properties:
+      Name: !Sub "${ProjectName}-curated-crawler"
+      Role: !GetAtt GlueRole.Arn
+      DatabaseName: !Ref GlueDatabase
+      Targets:
+        S3Targets:
+          - Path: !Sub "s3://${DataLakeBucket}/curated/"
+      TablePrefix: curated_
+      SchemaChangePolicy:
+        UpdateBehavior: UPDATE_IN_PLACE
+        DeleteBehavior: LOG
+      RecrawlPolicy:
+        RecrawlBehavior: CRAWL_NEW_FOLDERS_ONLY
+
+  # --------------------------------------------------------------- lambdas
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-lambda-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: DataLakeRead
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ["s3:GetObject", "s3:PutObject", "s3:ListBucket"]
+                Resource:
+                  - !GetAtt DataLakeBucket.Arn
+                  - !Sub "${DataLakeBucket.Arn}/*"
+
+  VideoStatsConverterFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${ProjectName}-video-stats-converter"
+      Runtime: python3.12
+      Handler: lambda_function.handler
+      MemorySize: 512
+      Timeout: 120
+      Role: !GetAtt LambdaRole.Arn
+      Environment:
+        Variables:
+          DATA_BUCKET: !Ref DataLakeBucket
+      Code:
+        S3Bucket: !Ref LambdaCodeBucket
+        S3Key: lambda-packages/video_stats_converter.zip
+
+  CategoriesNormalizerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${ProjectName}-categories-normalizer"
+      Runtime: python3.12
+      Handler: lambda_function.handler
+      MemorySize: 256
+      Timeout: 60
+      Role: !GetAtt LambdaRole.Arn
+      Code:
+        S3Bucket: !Ref LambdaCodeBucket
+        S3Key: lambda-packages/categories_normalizer.zip
+
+  VideoStatsConverterPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref VideoStatsConverterFunction
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceArn: !GetAtt DataLakeBucket.Arn
+
+  CategoriesNormalizerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref CategoriesNormalizerFunction
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceArn: !GetAtt DataLakeBucket.Arn
+
+  # ---------------------------------------------------------------- athena
+  AthenaWorkGroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: !Sub "${ProjectName}-workgroup"
+      Description: Ad-hoc analytics over the curated zone.
+      WorkGroupConfiguration:
+        PublishCloudWatchMetricsEnabled: true
+        ResultConfiguration:
+          OutputLocation: !Sub "s3://${DataLakeBucket}/athena-results/"
+
+Outputs:
+  DataLakeBucket:
+    Value: !Ref DataLakeBucket
+  DatabaseName:
+    Value: !Ref GlueDatabase
+  GlueJobName:
+    Value: !Ref GlueJob
+  CleansedCrawlerName:
+    Value: !Ref CleansedCrawler
+  CuratedCrawlerName:
+    Value: !Ref CuratedCrawler
+  AthenaWorkGroupName:
+    Value: !Ref AthenaWorkGroup
