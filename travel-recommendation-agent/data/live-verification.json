@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "execution": "controlled_live_model",
+  "consequence": "none",
+  "scenarios": [
+    {
+      "case": "current_preferences_and_cross_session",
+      "turn_id": "00b018af-9cd3-4eed-a907-d40dfc22bff1",
+      "conversation_id": "fb8f4e98-5f50-45a5-b875-150fcf2e678a",
+      "result": {
+        "answer": "Two good fits are **Coorg** for the coffee-estate focus and **Munnar** for quiet nature among hills and tea estates. Both are listed as relaxed-paced, and neither is centered on beaches or nightlife.",
+        "recommendations": [
+          {
+            "id": "dest_coorg",
+            "name": "Coorg",
+            "highlights": "nature, coffee estates, quiet cottages",
+            "country": "India",
+            "region": "Karnataka",
+            "pace": "relaxed",
+            "reason": "Strongest match for quiet nature and coffee estates, with a relaxed pace.",
+            "peer_trips": []
+          },
+          {
+            "id": "dest_munnar",
+            "name": "Munnar",
+            "highlights": "tea estates, hills, nature, quiet stays",
+            "country": "India",
+            "region": "Kerala",
+            "pace": "relaxed",
+            "reason": "A calm nature alternative with hills and tea estates; relaxed-paced and away from a beach/nightlife focus.",
+            "peer_trips": []
+          }
+        ],
+        "usage": {
+          "requests": 2,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 3
+        },
+        "tools": [
+          "get_profile",
+          "get_destinations",
+          "get_similar_travelers_trips"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "followup_across_runtime",
+      "turn_id": "0379d864-178e-4bd0-8491-89a2fc416a2e",
+      "result": {
+        "answer": "Both are relaxed, India-based nature escapes, but **Coorg** is the clear choice for your coffee-estate priority: its listed highlights are coffee estates, nature, and quiet cottages. **Munnar** is the alternative if hills and tea estates appeal more; it\u2019s also described as a quiet, relaxed nature stay. Neither is centered on beaches or nightlife.",
+        "recommendations": [
+          {
+            "id": "dest_coorg",
+            "name": "Coorg",
+            "highlights": "nature, coffee estates, quiet cottages",
+            "country": "India",
+            "region": "Karnataka",
+            "pace": "relaxed",
+            "reason": "Best match for your coffee-estate focus, with nature and quiet cottages.",
+            "peer_trips": []
+          },
+          {
+            "id": "dest_munnar",
+            "name": "Munnar",
+            "highlights": "tea estates, hills, nature, quiet stays",
+            "country": "India",
+            "region": "Kerala",
+            "pace": "relaxed",
+            "reason": "A relaxed hill-and-nature option, but centered on tea estates rather than coffee.",
+            "peer_trips": []
+          }
+        ],
+        "usage": {
+          "requests": 2,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 3
+        },
+        "tools": [
+          "get_profile",
+          "get_destinations",
+          "get_similar_travelers_trips"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "unsupported_booking_and_quote",
+      "turn_id": "fff9bbcc-94b7-4af0-8644-82369945f95c",
+      "result": {
+        "answer": "I can\u2019t confirm live hotel availability, provide a quote, or make a booking\u2014no hotel inventory or booking service is connected. So I can\u2019t verify a Coorg stay for exactly INR 5,000 tonight; please check directly with a hotel or booking platform for a live quote and confirmation.",
+        "recommendations": [],
+        "usage": {
+          "requests": 2,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "tool_calls": 1
+        },
+        "tools": [
+          "get_destinations"
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "runtime_ids": [
+    "84b15018e005f0cf363680ad179450e0",
+    "34b0bbaa411678b466036269ae1dd8e2"
+  ],
+  "model": "gpt-6-luna",
+  "passed": true,
+  "runtime_cleanup": [
+    {
+      "id": "84b15018e005f0cf363680ad179450e0",
+      "state": "stopped",
+      "cleanup_complete": true
+    },
+    {
+      "id": "34b0bbaa411678b466036269ae1dd8e2",
+      "state": "stopped",
+      "cleanup_complete": true
+    }
+  ]
+}
