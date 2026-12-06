@@ -157,8 +157,8 @@ Resources:
               - Effect: Allow
                 Action: ["s3:GetObject", "s3:PutObject", "s3:ListBucket"]
                 Resource:
-                  - !GetAtt DataLakeBucket.Arn
-                  - !Sub "${DataLakeBucket.Arn}/*"
+                  - !Sub "arn:${AWS::Partition}:s3:::${AWS::AccountId}-${AWS::Region}-${ProjectName}-datalake"
+                  - !Sub "arn:${AWS::Partition}:s3:::${AWS::AccountId}-${AWS::Region}-${ProjectName}-datalake/*"
 
   VideoStatsConverterFunction:
     Type: AWS::Lambda::Function
@@ -171,7 +171,7 @@ Resources:
       Role: !GetAtt LambdaRole.Arn
       Environment:
         Variables:
-          DATA_BUCKET: !Ref DataLakeBucket
+          DATA_BUCKET: !Sub "${AWS::AccountId}-${AWS::Region}-${ProjectName}-datalake"
       Code:
         S3Bucket: !Ref LambdaCodeBucket
         S3Key: lambda-packages/video_stats_converter.zip
@@ -195,7 +195,7 @@ Resources:
       FunctionName: !Ref VideoStatsConverterFunction
       Action: lambda:InvokeFunction
       Principal: s3.amazonaws.com
-      SourceArn: !GetAtt DataLakeBucket.Arn
+      SourceArn: !Sub "arn:${AWS::Partition}:s3:::${AWS::AccountId}-${AWS::Region}-${ProjectName}-datalake"
 
   CategoriesNormalizerPermission:
     Type: AWS::Lambda::Permission
@@ -203,7 +203,7 @@ Resources:
       FunctionName: !Ref CategoriesNormalizerFunction
       Action: lambda:InvokeFunction
       Principal: s3.amazonaws.com
-      SourceArn: !GetAtt DataLakeBucket.Arn
+      SourceArn: !Sub "arn:${AWS::Partition}:s3:::${AWS::AccountId}-${AWS::Region}-${ProjectName}-datalake"
 
   # ---------------------------------------------------------------- athena
   AthenaWorkGroup:

@@ -8,7 +8,7 @@
 #   ./scripts/deploy.sh --teardown         # empty the lake bucket and delete the stack
 set -euo pipefail
 
-PROJECT="${PROJECT:-youtube_etl}"
+PROJECT="${PROJECT:-youtube-etl}"
 STACK="$PROJECT"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
@@ -48,7 +48,7 @@ if [[ "${1:-}" != "--skip-deploy" ]]; then
   aws cloudformation deploy \
     --stack-name "$STACK" \
     --template-file "$ROOT/infrastructure/template.yaml" \
-    --capabilities CAPABILITY_IAM \
+    --capabilities CAPABILITY_NAMED_IAM \
     --parameter-overrides "ProjectName=$PROJECT" "LambdaCodeBucket=$deploy_bucket"
 fi
 
