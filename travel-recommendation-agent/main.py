@@ -45,14 +45,14 @@ def create_agent(person_id, model, *, db_path=None, output_type=str, observer=No
 
     def get_destinations() -> list[dict]:
         """Read destination ideas. Prices and live availability are not provided."""
-        progress("[dim cyan]🌍 Destinations fetch kar raha hai…[/dim cyan]")
+        progress("[dim cyan]🌍 Fetching Destinations…[/dim cyan]")
         destinations = read_bound("SELECT * FROM destinations")
         progress(f"[dim green]✓ {len(destinations)} destinations mili[/dim green]")
         return report("get_destinations", destinations)
 
     def get_similar_travelers_trips() -> list[dict]:
         """Find other travelers with shared interests and their positive trips (ratings 4–5)."""
-        progress("[dim cyan]👥 Similar-interest travelers ki trips check kar raha hai…[/dim cyan]")
+        progress("[dim cyan]👥 Checking Similar-interest traveler's trips…[/dim cyan]")
         interests = lambda text: {tag.strip().casefold() for tag in text.split(",") if tag.strip()}
         mine = interests(read_bound("SELECT interests FROM people WHERE id = ?", (person_id,))[0]["interests"])
         trips = read_bound(
@@ -110,7 +110,7 @@ def main():
         if message.lower() in {"exit", "quit"}:
             break
         if message:
-            with console.status("[yellow]Agent is preparing your response…[/yellow]", spinner="dots"):
+            with console.status("[yellow]Thinking…[/yellow]", spinner="dots"):
                 result = agent.run_sync(message, message_history=history)
             history = result.all_messages()
             console.print(Panel(Markdown(result.output), title="[bold green]Agent[/bold green]", border_style="green"))
