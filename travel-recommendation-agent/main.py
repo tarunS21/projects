@@ -38,16 +38,16 @@ def create_agent(person_id, model, *, db_path=None, output_type=str, observer=No
             console.print(message)
     def get_profile() -> dict:
         """Read the selected person's saved travel interests and home city."""
-        progress("[dim cyan]🔍 Profile read kar raha hai…[/dim cyan]")
+        progress("[dim cyan]🔍 Fetching Profile…[/dim cyan]")
         profile = read_bound("SELECT * FROM people WHERE id = ?", (person_id,))[0]
-        progress("[dim green]✓ Profile mil gayi[/dim green]")
+        progress("[dim green]✓ Profile found[/dim green]")
         return report("get_profile", profile)
 
     def get_destinations() -> list[dict]:
         """Read destination ideas. Prices and live availability are not provided."""
         progress("[dim cyan]🌍 Fetching Destinations…[/dim cyan]")
         destinations = read_bound("SELECT * FROM destinations")
-        progress(f"[dim green]✓ {len(destinations)} destinations mili[/dim green]")
+        progress(f"[dim green]✓ {len(destinations)} destinations found[/dim green]")
         return report("get_destinations", destinations)
 
     def get_similar_travelers_trips() -> list[dict]:
@@ -70,7 +70,7 @@ def create_agent(person_id, model, *, db_path=None, output_type=str, observer=No
                 matches.append({**trip, "shared_interests": sorted(shared),
                                 "similarity": round(len(shared) / len(mine | theirs), 3)})
         matches.sort(key=lambda trip: (trip["similarity"], trip["rating"], trip["visited_on"]), reverse=True)
-        progress(f"[dim green]✓ {len(matches)} relevant positive trips mili[/dim green]")
+        progress(f"[dim green]✓ {len(matches)} relevant positive trips found[/dim green]")
         return report("get_similar_travelers_trips", matches)
 
     return Agent(
